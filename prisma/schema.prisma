@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  username     String        @unique
+  passwordHash String
+  displayName  String?
+  token        String?       @unique
+  createdAt    DateTime      @default(now())
+  stickers     UserSticker[]
+}
+
+model Sticker {
+  id            Int           @id @default(autoincrement())
+  number        Int           @unique
+  team          String
+  teamCode      String
+  type          String        @default("player") // "player", "team_photo", "badge", "special"
+  player        String?
+  section       String        @default("teams")  // "teams", "special"
+  sectionOrder  Int           @default(0)
+  teamOrder     Int           @default(0)
+  stickerOrder  Int           @default(0)
+  userStickers  UserSticker[]
+}
+
+model UserSticker {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stickerId   Int
+  sticker     Sticker  @relation(fields: [stickerId], references: [id], onDelete: Cascade)
+  owned       Boolean  @default(false)
+  quantity    Int      @default(0)
+
+  @@unique([userId, stickerId])
+}
